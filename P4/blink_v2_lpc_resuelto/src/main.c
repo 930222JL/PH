@@ -172,6 +172,7 @@ static void bit_counter_strike(){
 
 static volatile uint16_t counter_sequence[4]={1,3,2,4};
 
+
 static void pulsar(EVENTO_T ID_evento,uint32_t auxData){
 	if(auxData==counter_sequence[pasoBCS]){
 		drv_led_establecer(counter_sequence[pasoBCS],LED_OFF);
@@ -211,7 +212,7 @@ int main(void){
 	rt_GE_iniciar();
 	svc_alarma_iniciar(rt_FIFO_encolar);
 	drv_botones_iniciar(rt_FIFO_encolar);
-	drv_watchdog_iniciar(20000);
+	drv_watchdog_iniciar(5000);
 	
 	
 	
@@ -223,9 +224,9 @@ int main(void){
 			 */
 			//blink_v2((LED_id_t)2);
 			//blink_v3((LED_id_t)3);
-			blink_v3_bis(3);
+			//blink_v3_bis(3);
 			//blink_v4((LED_id_t)4);
-			//bit_counter_strike();
+			bit_counter_strike();
 			//drv_watchdog_probar_bloqueo();
 			//test();
     }

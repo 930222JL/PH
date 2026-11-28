@@ -4,7 +4,9 @@
 #include "svc_diagnostico.h"
 #include <stdint.h>
 #include "drv_tiempo.h"
-#include "board.h"      
+#include "board.h"     
+
+#define RT_FIFO_TAM 32u
 
 // Estructura que define la información que almacena cada evento en la cola
 typedef struct {

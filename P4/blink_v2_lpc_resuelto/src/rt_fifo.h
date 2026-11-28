@@ -3,8 +3,6 @@
 #include "rt_evento_t.h"
 #include "drv_tiempo.h"
 
-#define RT_FIFO_TAM 32u
-
 void rt_FIFO_inicializar(void);
 
 void rt_FIFO_encolar(EVENTO_T ID_evento, uint32_t auxData);

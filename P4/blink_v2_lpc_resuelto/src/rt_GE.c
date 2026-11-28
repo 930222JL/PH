@@ -10,6 +10,8 @@
 #include "board.h"
 #include <stddef.h>
 
+#define rt_GE_MAX_SUSCRITOS 4
+
 /* Entrada en la tabla de suscripciones: funcion callback y su prioridad */
 typedef struct{
 	svc_GE_callback_t f;

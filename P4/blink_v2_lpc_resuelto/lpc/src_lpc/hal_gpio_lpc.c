@@ -56,5 +56,15 @@ void hal_gpio_escribir(HAL_GPIO_PIN_T gpio, uint32_t valor){
 	else IOSET = masc;
 }
 
+void hal_gpio_config_boton(HAL_GPIO_PIN_T gpio){
+	if(gpio>15){
+		uint32_t desplazamiento=(gpio*2)%32;
+		PINSEL1= (PINSEL1 | (1U<<desplazamiento));
+	}else{
+		uint32_t desplazamiento=gpio*2;
+		PINSEL0= (PINSEL0 | (2U<<desplazamiento));
+	}
+}
+
 
 

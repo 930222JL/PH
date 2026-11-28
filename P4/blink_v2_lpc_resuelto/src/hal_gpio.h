@@ -56,4 +56,6 @@ uint32_t hal_gpio_leer(HAL_GPIO_PIN_T gpio);
  */
 void hal_gpio_escribir(HAL_GPIO_PIN_T gpio, uint32_t valor);
 
+void hal_gpio_config_boton(HAL_GPIO_PIN_T gpio);
+
 #endif /* HAL_GPIO_H */

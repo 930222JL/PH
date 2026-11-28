@@ -29,3 +29,12 @@ void hal_gpio_escribir(HAL_GPIO_PIN_T gpio, uint32_t valor){
 	if((valor & 0x01) == 0) GPIO_PUERTO(gpio)->OUTCLR=masc;	//1 en poner a 0
 	else GPIO_PUERTO(gpio)->OUTSET=masc;				// 1 en poner a 1
 }
+
+void hal_gpio_config_boton(HAL_GPIO_PIN_T gpio){
+	/* Configura el pin fisico en el bloque GPIO: entrada conectada con resistencia pull-up */
+		NRF_GPIO->PIN_CNF[gpio]=
+			(GPIO_PIN_CNF_DIR_Input 		<< GPIO_PIN_CNF_DIR_Pos)		|
+			(GPIO_PIN_CNF_INPUT_Connect << GPIO_PIN_CNF_INPUT_Pos)	|
+			(GPIO_PIN_CNF_PULL_Pullup		<< GPIO_PIN_CNF_PULL_Pos)		|
+			(GPIO_PIN_CNF_SENSE_Disabled<< GPIO_PIN_CNF_SENSE_Pos);
+}

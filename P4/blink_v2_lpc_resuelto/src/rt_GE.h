@@ -3,8 +3,6 @@
 #include "rt_evento_t.h"
 #include <stdint.h>
 
-#define rt_GE_MAX_SUSCRITOS 4
-
 void rt_GE_iniciar(void);
 
 void rt_GE_lanzador(void);
