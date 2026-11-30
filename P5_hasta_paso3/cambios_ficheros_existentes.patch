@@ -1,0 +1,279 @@
+--- a/src/rt_evento_t.h
++++ b/src/rt_evento_t.h
+@@ -10,9 +10,11 @@
+ 	ev_BOTON_MUESTREO=5,
+ 	ev_BOTON_REBOTES=6,
+ 	ev_INACTIVIDAD=7,
++	ev_LEDSTRIP_FIN=8,   /* P5: termino la transmision de un fotograma a la tira de LEDs */
++	ev_FOTOGRAMA=9,      /* P5: tick periodico de refresco visual (p.e. 40 FPS) */
+ } EVENTO_T;
+ 
+-#define EVENT_TYPES 8
++#define EVENT_TYPES 10
+ 
+ #endif
+ 
+--- a/src/rt_fifo.c
++++ b/src/rt_fifo.c
+@@ -1,6 +1,6 @@
+ #include "rt_fifo.h"
+ #include <stddef.h>
+-#include "hal_irq.h"
++#include "svc_critica.h"
+ #include "svc_diagnostico.h"
+ #include <stdint.h>
+ #include "drv_tiempo.h"
+@@ -50,10 +50,15 @@
+ 
+ // Inserta un nuevo evento en la cola FIFO
+ void rt_FIFO_encolar(EVENTO_T ID_evento, uint32_t auxData) {
+-	// Guarda el estado actual del registro PRIMASK y deshabilita interrupciones
+-	// (Sección crítica para evitar carreras ya que se llama desde ISR y main)
+-	uint32_t estado = hal_irq_estado();
+-	hal_irq_desactivar();
++	// P5: el timestamp (division de 64 bits, lo mas lento) se toma ANTES de entrar en
++	// la seccion critica para que esta sea lo mas corta posible. Consecuencia aceptada:
++	// si una IRQ encola entre esta lectura y la entrada, su evento queda delante con un
++	// timestamp unos microsegundos posterior (solo se usa para estadisticas).
++	Tiempo_us_t ts = drv_tiempo_actual_us();
++
++	// Seccion critica (svc_critica): se llama desde ISR y desde main; al salir se
++	// restaura el estado de las IRQ que habia, no se habilitan a ciegas.
++	svc_critica_t sc = svc_critica_entrar();
+ 
+ 	// Manejo de desbordamiento: si la cola está llena, marca el error en el monitor y bloquea el sistema
+ 	if (pendientes >= RT_FIFO_TAM) {
+@@ -64,7 +69,7 @@
+ 	// Guarda la información del nuevo evento en la posición actual de escritura
+ 	rt_FIFO[siguiente_a_escribir].ID_evento = ID_evento;
+ 	rt_FIFO[siguiente_a_escribir].auxData = auxData;
+-	rt_FIFO[siguiente_a_escribir].TS = drv_tiempo_actual_us();
++	rt_FIFO[siguiente_a_escribir].TS = ts;
+ 
+ 	// Avanza el índice de escritura de forma circular
+ 	siguiente_a_escribir = (siguiente_a_escribir + 1) % RT_FIFO_TAM;
+@@ -77,15 +82,14 @@
+ 	}
+ 
+ 	// Restaura el estado previo de las interrupciones
+-	hal_irq_activar(estado);
++	svc_critica_salir(sc);
+ }
+ 
+ // Extrae el evento más antiguo de la cola FIFO (devuelve >0 si había elementos)
+ uint8_t rt_FIFO_extraer(EVENTO_T *ID_evento, uint32_t *auxData, Tiempo_us_t *TS) {
+-	// Guarda el estado previo de las interrupciones y entra en sección crítica
+-	uint32_t estado = hal_irq_estado();
++	// Entra en seccion critica (svc_critica): lectura y actualizacion de indices atomicas
++	svc_critica_t sc = svc_critica_entrar();
+ 	uint8_t hay;
+-	hal_irq_desactivar();
+ 
+ 	hay = (uint8_t)pendientes; // Guarda la cantidad de elementos pendientes antes de extraer
+ 
+@@ -101,7 +105,7 @@
+ 	}
+ 
+ 	// Restaura el estado de las interrupciones
+-	hal_irq_activar(estado);
++	svc_critica_salir(sc);
+ 	return hay;
+ }
+ 
+--- a/src/drv_watchdog.c
++++ b/src/drv_watchdog.c
+@@ -1,12 +1,20 @@
+ #include "drv_watchdog.h"
+ #include "hal_wdt.h"
++#include "svc_critica.h"
+ 
++/* Alimentar el watchdog no puede ser interrumpido (LPC: 0xAA, 0x55 consecutivos; manual
++ * LPC 4.3). Se hace en seccion critica y, al salir, se restaura el estado que tenian
++ * las IRQ. Tambien en iniciar(): hal_wdt_iniciar alimenta por primera vez al arrancar. */
+ void drv_watchdog_iniciar(uint32_t timeout_ms){
++	svc_critica_t sc = svc_critica_entrar();
+ 	hal_wdt_iniciar(timeout_ms);
++	svc_critica_salir(sc);
+ }
+ 
+ void drv_watchdog_alimentar(void){
++	svc_critica_t sc = svc_critica_entrar();
+ 	hal_wdt_alimentar();
++	svc_critica_salir(sc);
+ }
+ 
+ void drv_watchdog_probar_bloqueo(void){
+--- a/src/main.c
++++ b/src/main.c
+@@ -36,6 +36,9 @@
+ #include "drv_watchdog.h"
+ #include "rt_fifo.h"
+ #include "rt_fifo_test.h"
++#include "drv_ledstrip.h"
++#include "drv_ledstrip_test.h"
++#include "demo_ledstrip.h"
+ 
+ /* Constante de retardo en milisegundos */
+ #define RETARDO_MS 500u 		 /* ejemplo: medio segundo */
+@@ -212,6 +215,7 @@
+ 	rt_GE_iniciar();
+ 	svc_alarma_iniciar(rt_FIFO_encolar);
+ 	drv_botones_iniciar(rt_FIFO_encolar);
++	drv_ledstrip_iniciar(rt_FIFO_encolar);	/* P5: despues de rt_GE_iniciar (se suscribe a ev_LEDSTRIP_FIN) */
+ 	drv_watchdog_iniciar(5000);
+ 	
+ 	
+@@ -229,6 +233,8 @@
+ 			bit_counter_strike();
+ 			//drv_watchdog_probar_bloqueo();
+ 			//test();
++			//demo_ledstrip();		/* P5: demo de la tira (pasos 2 y 3), no retorna */
++			//drv_ledstrip_probar();	/* P5: pruebas automaticas del driver (solo con -DLEDSTRIP_TX=3) */
+     }
+ 
+     /* En sistemas empotrados normalmente no se retorna */
+--- a/src/board.h
++++ b/src/board.h
+@@ -1,11 +1,23 @@
+ /* *****************************************************************************
+  * P.H.2024: define la placa de desarrollo con la que estamos trabajando (pines, numero deleds, etc
+  * forma parte del HAL
++ *
++ * P5: configuracion de la tira de LEDs WS2812B (macros LEDSTRIP_*). Cada placa
++ * define sus valores por defecto con #ifndef, asi un target de Keil puede
++ * sobreescribirlos con -D (p.e. -DLEDSTRIP_NUM_LEDS=162 -DLEDSTRIP_TX=1).
+  */
+ 
+ #ifndef BOARD
+ #define BOARD
+ 
++/* Metodos de transmision a la tira (valor de LEDSTRIP_TX) */
++#define LEDSTRIP_TX_GPIO     1   /* bit-banging con GPIO: la CPU esta ocupada durante el envio */
++#define LEDSTRIP_TX_SPI_DMA  2   /* SPIM + EasyDMA: asincrono, termina por IRQ (solo nRF52840) */
++#define LEDSTRIP_TX_MOCK     3   /* HAL simulado, solo para pruebas automaticas */
++
++/* Maximo de LEDs que admite el software (tira mas larga de las maquetas) */
++#define LEDSTRIP_MAX_LEDS    162
++
+ #if defined (LPC2105_simulador)
+ 	#include "board_lpc.h"
+ #elif defined(BOARD_PCA10056)
+@@ -15,4 +27,12 @@
+ #else
+ 	#error "Board is not defined"
+ #endif
++
++/* Comprobaciones de la configuracion de la tira */
++#if (LEDSTRIP_NUM_LEDS < 1) || (LEDSTRIP_NUM_LEDS > LEDSTRIP_MAX_LEDS)
++	#error "LEDSTRIP_NUM_LEDS debe estar entre 1 y LEDSTRIP_MAX_LEDS"
++#endif
++#if (LEDSTRIP_TX != LEDSTRIP_TX_GPIO) && (LEDSTRIP_TX != LEDSTRIP_TX_SPI_DMA) && (LEDSTRIP_TX != LEDSTRIP_TX_MOCK)
++	#error "LEDSTRIP_TX no valido"
++#endif
+ #endif
+--- a/lpc/src_lpc/board_lpc.h
++++ b/lpc/src_lpc/board_lpc.h
+@@ -44,4 +44,21 @@
+ #define MONITOR4       (MONITOR4_GPIO)
+ 
+ #define MONITOR_LIST {MONITOR1, MONITOR2, MONITOR3, MONITOR4}
++
++// TIRA DE LEDs WS2812B (P5): en el LPC solo hay bit-banging con GPIO
++#ifndef LEDSTRIP_PIN
++#define LEDSTRIP_PIN         (LEDSTRIP_GPIO)
++#endif
++#ifndef LEDSTRIP_NUM_LEDS
++#define LEDSTRIP_NUM_LEDS    5
++#endif
++#ifndef LEDSTRIP_TX
++#define LEDSTRIP_TX          LEDSTRIP_TX_GPIO
++#endif
++#ifndef LEDSTRIP_RESET_US
++#define LEDSTRIP_RESET_US    300
++#endif
++#ifndef LEDSTRIP_BRILLO_INICIAL
++#define LEDSTRIP_BRILLO_INICIAL 32
++#endif
+ #endif
+--- a/lpc/src_lpc/reserva_gpio_lpc2105.h
++++ b/lpc/src_lpc/reserva_gpio_lpc2105.h
+@@ -25,4 +25,7 @@
+ 				MONITOR3_GPIO = 30,
+ 				MONITOR4_GPIO = 31,
+ };
++// TIRA DE LEDs (P5)
++enum { 	LEDSTRIP_GPIO = 4,
++};
+ #endif
+--- a/nrf/src_nrf/board_nrf52840dk.h
++++ b/nrf/src_nrf/board_nrf52840dk.h
+@@ -41,4 +41,33 @@
+ #define MONITOR4       NRF_GPIO_PIN_MAP(0,31)
+ 
+ #define MONITOR_LIST {MONITOR1, MONITOR2, MONITOR3, MONITOR4}
++
++// TIRA DE LEDs WS2812B (P5)
++// Pin de datos (DIN de la tira): P0.04, como en el ejemplo del profesor (WS2812_PH_2026).
++// OJO: la tira se alimenta a 5V y el nRF saca 3.3V; suele funcionar pero
++// si hay parpadeos o colores erroneos hace falta un adaptador de nivel.
++#ifndef LEDSTRIP_PIN
++#define LEDSTRIP_PIN         NRF_GPIO_PIN_MAP(0,4)
++#endif
++// Pin asignado a SCK del SPIM (obligatorio configurarlo): P0.03, NO se conecta a la tira
++#ifndef LEDSTRIP_SPI_SCK_PIN
++#define LEDSTRIP_SPI_SCK_PIN NRF_GPIO_PIN_MAP(0,3)
++#endif
++// Numero de LEDs de la tira: 5 (desarrollo), 81 o 162 (maquetas)
++#ifndef LEDSTRIP_NUM_LEDS
++#define LEDSTRIP_NUM_LEDS    5
++#endif
++// Metodo de transmision (LEDSTRIP_TX_GPIO, LEDSTRIP_TX_SPI_DMA, LEDSTRIP_TX_MOCK)
++#ifndef LEDSTRIP_TX
++#define LEDSTRIP_TX          LEDSTRIP_TX_SPI_DMA
++#endif
++// Tiempo de reset/latch en us (WS2812B: >50us segun datasheet; 300 da margen a variantes tipo WS2813)
++#ifndef LEDSTRIP_RESET_US
++#define LEDSTRIP_RESET_US    300
++#endif
++// Brillo global inicial (0..255). Bajo por defecto: 162 LEDs blancos pueden pedir ~10A.
++#ifndef LEDSTRIP_BRILLO_INICIAL
++#define LEDSTRIP_BRILLO_INICIAL 32
++#endif
++
+ #endif
+--- a/nrf/src_nrf/board_nrf52840_dongle.h
++++ b/nrf/src_nrf/board_nrf52840_dongle.h
+@@ -38,4 +38,33 @@
+ #define BUTTONS_LIST { BUTTON_1 }
+ #endif //botonos
+ 
++
++// TIRA DE LEDs WS2812B (P5)
++// Pin de datos (DIN de la tira). Ajustar al cableado real de la maqueta.
++// OJO: la tira se alimenta a 5V y el nRF saca 3.3V; suele funcionar pero
++// si hay parpadeos o colores erroneos hace falta un adaptador de nivel.
++#ifndef LEDSTRIP_PIN
++#define LEDSTRIP_PIN         NRF_GPIO_PIN_MAP(0,13)
++#endif
++// Pin que se asigna a SCK del SPIM (obligatorio configurarlo, queda sin conectar)
++#ifndef LEDSTRIP_SPI_SCK_PIN
++#define LEDSTRIP_SPI_SCK_PIN NRF_GPIO_PIN_MAP(0,15)
++#endif
++// Numero de LEDs de la tira: 5 (desarrollo), 81 o 162 (maquetas)
++#ifndef LEDSTRIP_NUM_LEDS
++#define LEDSTRIP_NUM_LEDS    5
++#endif
++// Metodo de transmision (LEDSTRIP_TX_GPIO, LEDSTRIP_TX_SPI_DMA, LEDSTRIP_TX_MOCK)
++#ifndef LEDSTRIP_TX
++#define LEDSTRIP_TX          LEDSTRIP_TX_SPI_DMA
++#endif
++// Tiempo de reset/latch en us (WS2812B: >50us segun datasheet; 300 da margen a variantes tipo WS2813)
++#ifndef LEDSTRIP_RESET_US
++#define LEDSTRIP_RESET_US    300
++#endif
++// Brillo global inicial (0..255). Bajo por defecto: 162 LEDs blancos pueden pedir ~10A.
++#ifndef LEDSTRIP_BRILLO_INICIAL
++#define LEDSTRIP_BRILLO_INICIAL 32
++#endif
++
+ #endif
