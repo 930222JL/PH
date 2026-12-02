@@ -36,6 +36,7 @@
 #include "drv_watchdog.h"
 #include "rt_fifo.h"
 #include "rt_fifo_test.h"
+#include "app_led_race.h"
 
 /* Constante de retardo en milisegundos */
 #define RETARDO_MS 500u 		 /* ejemplo: medio segundo */
@@ -213,6 +214,7 @@ int main(void){
 	svc_alarma_iniciar(rt_FIFO_encolar);
 	drv_botones_iniciar(rt_FIFO_encolar);
 	drv_watchdog_iniciar(5000);
+	app_led_race_inicializar();
 	
 	
 	
@@ -226,8 +228,10 @@ int main(void){
 			//blink_v3((LED_id_t)3);
 			//blink_v3_bis(3);
 			//blink_v4((LED_id_t)4);
-			bit_counter_strike();
+			//bit_counter_strike();
 			//drv_watchdog_probar_bloqueo();
+			app_led_race_seleccion_jugadores();
+			//app_led_race_velocidades_coches();
 			//test();
     }
 

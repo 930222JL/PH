@@ -10,6 +10,7 @@ typedef enum{
 	ev_BOTON_MUESTREO=5,
 	ev_BOTON_REBOTES=6,
 	ev_INACTIVIDAD=7,
+	ev_FIN_ESPERA=8,
 } EVENTO_T;
 
 #define EVENT_TYPES 8

@@ -581,6 +581,31 @@
               <FileType>1</FileType>
               <FilePath>..\..\src\svc_diagnostico.c</FilePath>
             </File>
+            <File>
+              <FileName>hal_ws2812_gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\hal_ws2812_gpio.h</FilePath>
+            </File>
+            <File>
+              <FileName>drv_ws2812.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\drv_ws2812.c</FilePath>
+            </File>
+            <File>
+              <FileName>drv_ws2812.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\drv_ws2812.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_led_race.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\app_led_race.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_led_race.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\app_led_race.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -625,6 +650,11 @@
               <FileName>hal_consumo_lpc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_lpc\hal_consumo_lpc.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_ws2812_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_lpc\hal_ws2812_gpio.c</FilePath>
             </File>
           </Files>
         </Group>

@@ -133,7 +133,7 @@
             <UseExternalTool>0</UseExternalTool>
             <RunIndependent>0</RunIndependent>
             <UpdateFlashBeforeDebugging>1</UpdateFlashBeforeDebugging>
-            <Capability>1</Capability>
+            <Capability>0</Capability>
             <DriverSelection>4096</DriverSelection>
           </Flash1>
           <bUseTDR>1</bUseTDR>
@@ -542,6 +542,36 @@
               <FileType>5</FileType>
               <FilePath>..\..\src\svc_diagnostico.h</FilePath>
             </File>
+            <File>
+              <FileName>hal_ws2812_gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\hal_ws2812_gpio.h</FilePath>
+            </File>
+            <File>
+              <FileName>hal_ws2812_spi.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\hal_ws2812_spi.h</FilePath>
+            </File>
+            <File>
+              <FileName>drv_ws2812.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\drv_ws2812.h</FilePath>
+            </File>
+            <File>
+              <FileName>drv_ws2812.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\drv_ws2812.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_led_race.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\app_led_race.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_led_race.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\app_led_race.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -586,6 +616,26 @@
               <FileName>hal_irq_nrf.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_nrf\hal_irq_nrf.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_spi_easydma.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_nrf\hal_spi_easydma.h</FilePath>
+            </File>
+            <File>
+              <FileName>hal_spi_easydma.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_nrf\hal_spi_easydma.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_ws2812_gpio_nrf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_nrf\hal_ws2812_gpio_nrf.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_ws2812_spi.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_nrf\hal_ws2812_spi.c</FilePath>
             </File>
           </Files>
         </Group>
