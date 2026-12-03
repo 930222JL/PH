@@ -41,8 +41,15 @@ typedef struct{
 	velocidad v;
 } velocidad_led;
 
+//Circuito (1) el de 80 leds el else el de 160 leds, lento (curvas y subidas), rapido(bajadas)
 const velocidad_led velocidades_circuito[3]={
-	{15,LENTO},{30,NORMAL},{45,RAPIDO}
+	if circuito==1{
+{3,LENTO},{7,NORMAL},{11,RAPIDO},{15,NORMAL},{17,RAPIDO},{19,NORMAL},{20,LENTO},{25,NORMAL},{29,LENTO},{33,NORMAL},{38,LENTO},{45,NORMAL},{47,RAPIDO},{53,NORMAL},
+{64,LENTO},{67,NORMAL},{72,NORMAL},{76,LENTO},{80,NORMAL}
+}else{
+	{8,LENTO},{15,NORMAL},{27,LENTO},{34,NORMAL},{36,LENTO},{42,NORMAL},{44,LENTO},{46,NORMAL},{51,LENTO},{58,NORMAL},{62,LENTO},{67,NORMAL},{70,RAPIDO},{78,LENTO},
+{92,NORMAL},{96,LENTO},{102,RAPIDO},{110,NORMAL},{118,LENTO},{126,NORMAL},{136,LENTO},{142,NORMAL},{154,LENTO},{157,NORMAL}
+}
 };
 
 const rgb colores[NUM_COLORES]={
