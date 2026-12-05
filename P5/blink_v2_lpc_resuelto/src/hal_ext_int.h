@@ -16,7 +16,7 @@ void hal_ext_int_iniciar(void (*f_callback_isr)(uint32_t canal));
  * @brief Configura un pin para que genere una interrupción.
  * @param pin El pin a configurar (ej. 13)
  */
-void hal_ext_int_config_pin(uint32_t canal);
+uint8_t hal_ext_int_config_pin(uint32_t canal);
 
 /**
  * @brief Deshabilita la interrupción para un pin.

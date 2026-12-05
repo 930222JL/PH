@@ -33,7 +33,7 @@ void overflow(){
 /* Inicializa el pool de alarmas y arranca el tick base hardware (svc_PERIODO_ALARMA) */
 void svc_alarma_iniciar(svc_alarma_callback_t cb_a_llamar){
 	s_cb=cb_a_llamar;
-	for(uint16_t i=0;i<svc_ALARMAS_MAX;i++){
+	for(uint8_t i=0;i<svc_ALARMAS_MAX;i++){
 		s_alarmas[i].activa=false;
 	}
 	svc_GE_suscribir(ev_A_PERIODICA,0,svc_alarma_actualizar);
@@ -52,7 +52,7 @@ void svc_alarma_activar(uint32_t alarma_flags,EVENTO_T ID_evento,uint32_t auxDat
 	uint32_t tiempo=alarma_flags&ALARMA_RETARDO_MASK;
 	bool activa= tiempo!=0;
 	int libre=-1;
-	uint16_t n=0;
+	uint8_t n=0;
 	/* Busca si ya existe una alarma activa para ese evento o localiza un hueco libre */
 	while(n<svc_ALARMAS_MAX){
 		if(s_alarmas[n].activa){
@@ -85,7 +85,7 @@ void svc_alarma_activar(uint32_t alarma_flags,EVENTO_T ID_evento,uint32_t auxDat
 
 /* Ejecutada en cada tick periodico (ev_A_PERIODICA): incrementa contadores y dispara alarmas vencidas */
 void svc_alarma_actualizar(EVENTO_T evento,uint32_t aux){
-	for(uint16_t i=0;i<svc_ALARMAS_MAX;i++){
+	for(uint8_t i=0;i<svc_ALARMAS_MAX;i++){
 		if(!s_alarmas[i].activa)continue;
 		 s_alarmas[i].contador++;
 		if(s_alarmas[i].contador>=s_alarmas[i].tiempo){

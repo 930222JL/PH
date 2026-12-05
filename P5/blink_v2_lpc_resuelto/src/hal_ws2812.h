@@ -1,6 +1,5 @@
-
-#ifndef HAL_WS2812_SPI_H
-#define HAL_WS2812_SPI_H
+#ifndef HAL_WS2812_H
+#define HAL_WS2812_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -26,8 +25,9 @@ typedef struct {
 /* Cada proyecto compila exactamente UNA implementacion:
  * hal_ws2812_spi.c / hal_ws2812_gpio_nrf.c / hal_ws2812_gpio_lpc.c
  */
-bool hal_ws2812_spi_iniciar(const hal_ws2812_config_t *cfg);
-bool hal_ws2812_spi_mostrar(const uint8_t *datos,uint16_t size);
-bool hal_ws2812_spi_ocupado(void);
+bool hal_ws2812_iniciar(const hal_ws2812_config_t *cfg);
+bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size);
+bool hal_ws2812_ocupado(void);
 
-#endif /* HAL_WS2812_DEMO_H */
+#endif 
+

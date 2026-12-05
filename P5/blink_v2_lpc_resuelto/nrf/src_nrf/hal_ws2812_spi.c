@@ -1,5 +1,6 @@
+#if defined(RELEASE) || defined(DEBUG)
 #include "hal_spi_easydma.h"
-#include "hal_ws2812_spi.h"
+#include "hal_ws2812.h"
 #include <string.h>
 
 #define MAX_LEDS 162
@@ -16,7 +17,7 @@ void fin_trama(void){
 	s_busy=false;
 }
 
-bool hal_ws2812_spi_iniciar(const hal_ws2812_config_t *cfg){
+bool hal_ws2812_iniciar(const hal_ws2812_config_t *cfg){
 	hal_spi_easydma_config_t spi={0};
 	if(cfg==0) return false;
 	if(cfg->led_type!= HAL_LED_TYPE_WS2812B || cfg->data_port!=0 || cfg->count>MAX_LEDS)return false;
@@ -69,7 +70,7 @@ bool codificar(const uint8_t *datos,uint16_t size, uint8_t *out){
 }
 			
 
-bool hal_ws2812_spi_mostrar(const uint8_t *datos,uint16_t size){
+bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size){
 	if (!s_initialized || s_busy || hal_spi_easydma_busy())return false;
   codificar(datos,size,s_dma_buffer);
   memset(&s_dma_buffer[BYTES_DATOS], 0, BYTES_RESET);
@@ -81,6 +82,7 @@ bool hal_ws2812_spi_mostrar(const uint8_t *datos,uint16_t size){
 	return true;
 }
 
-bool hal_ws2812_spi_ocupado(void){
+bool hal_ws2812_ocupado(void){
 	return s_busy;
 }
+#endif

@@ -6,8 +6,6 @@
 #include "drv_tiempo.h"
 #include "board.h"     
 
-#define RT_FIFO_TAM 32u
-
 // Estructura que define la información que almacena cada evento en la cola
 typedef struct {
 	EVENTO_T ID_evento;   // Identificador o tipo de evento
@@ -36,12 +34,12 @@ void rt_FIFO_inicializar() {
 	siguiente_a_escribir = siguiente_a_tratar = pendientes = total_eventos = 0;
 
 	// Limpia la tabla de estadísticas por evento
-	for (uint16_t i = 0; i < EVENT_TYPES; i++) {
+	for (uint8_t i = 0; i < EVENT_TYPES; i++) {
 		total_por_evento[i] = 0;
 	}
 
 	// Vacía todas las posiciones del buffer de la FIFO colocándolas en estado nulo (ev_VOID)
-	for (uint16_t i = 0; i < RT_FIFO_TAM; i++) {
+	for (uint8_t i = 0; i < RT_FIFO_TAM; i++) {
 		rt_FIFO[i].ID_evento = ev_VOID;
 		rt_FIFO[i].auxData = 0;
 		rt_FIFO[i].TS = 0;

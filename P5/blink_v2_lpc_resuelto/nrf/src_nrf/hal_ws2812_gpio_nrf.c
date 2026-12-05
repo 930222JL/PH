@@ -1,4 +1,5 @@
-#include "hal_ws2812_gpio.h"
+#ifdef GPIO
+#include "hal_ws2812.h"
 #include <nrf.h>
 
 #define MAX_LEDS 162
@@ -86,7 +87,7 @@ bool hal_ws2812_iniciar(const hal_ws2812_config_t *cfg)
 
 bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size)
 {
-    uint8_t i;
+    uint16_t i;
     if (!s_initialized) return false;
     for (i = 0u; i <BYTES_DATOS ; i+=3) {
         send_byte(datos[i+1]);
@@ -102,3 +103,4 @@ bool hal_ws2812_ocupado(void)
 {
     return false; /* GPIO es SINCRONO en este ejemplo */
 }
+#endif

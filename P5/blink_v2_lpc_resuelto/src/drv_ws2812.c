@@ -1,5 +1,6 @@
 #include "drv_ws2812.h"
-#include "hal_ws2812_spi.h"
+#include "hal_ws2812.h"
+#include "drv_consumo.h"
 #include "board.h" 
 
 #define LUT_SIZE 256
@@ -25,7 +26,6 @@ unsigned int drv_ledstrip_iniciar(uint16_t nLeds)
     cfg.data_port = (uint8_t)0;
     cfg.data_pin  = (int8_t)4;
 
-#ifdef WS2812_SPI_DMA
     cfg.spi_instance = 3;
     cfg.spi_freq_hz  = 4000000u;
     cfg.spi_mode     = 0;
@@ -33,13 +33,9 @@ unsigned int drv_ledstrip_iniciar(uint16_t nLeds)
     cfg.spi_sck_pin  = 3;
     cfg.spi_miso_pin = -1;
     cfg.spi_cs_pin   = -1;
-#else
-    cfg.spi_sck_pin  = -1;
-    cfg.spi_miso_pin = -1;
-    cfg.spi_cs_pin   = -1;
-#endif
 
-		hal_ws2812_spi_iniciar(&cfg);
+
+		hal_ws2812_iniciar(&cfg);
 		num_leds=cfg.count;
 		
     return cfg.count;
@@ -55,12 +51,13 @@ bool drv_ledstrip_asignar_color(uint8_t i, uint8_t r, uint8_t g, uint8_t b){
 
 bool drv_ledstrip_pintar_tira(uint8_t index){
 	uint8_t tira[num_leds*3];
+	while(hal_ws2812_ocupado())drv_consumo_esperar();
 	for(uint16_t i=0;i<num_leds*3;i+=3){
 		tira[i]=paleta[index].r;
 		tira[i+1]=paleta[index].g;
 		tira[i+2]=paleta[index].b;
 	}
-	return hal_ws2812_spi_mostrar(tira,sizeof(tira));
+	return hal_ws2812_mostrar(tira,sizeof(tira));
 }
 
 bool drv_ledstrip_mostrar(uint8_t *datos,uint16_t size)
@@ -68,16 +65,17 @@ bool drv_ledstrip_mostrar(uint8_t *datos,uint16_t size)
 		uint8_t pos=0;
 		uint8_t tira[num_leds*3];
 		if(size!=num_leds)return false;
+		while(hal_ws2812_ocupado())drv_consumo_esperar();
 		for(uint16_t i=0;i<num_leds*3;i+=3){
 			tira[i]=paleta[datos[pos]].r;
 			tira[i+1]=paleta[datos[pos]].g;
 			tira[i+2]=paleta[datos[pos]].b;
 			pos++;
 		}
-    return hal_ws2812_spi_mostrar(tira,(num_leds*3));
+    return hal_ws2812_mostrar(tira,(num_leds*3));
 }
 
 bool drv_ledstrip_ocupado(void)
 {
-    return hal_ws2812_spi_ocupado();
+    return hal_ws2812_ocupado();
 }

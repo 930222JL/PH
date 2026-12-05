@@ -149,7 +149,7 @@
             <RestoreSysVw>1</RestoreSysVw>
           </Target>
           <RunDebugAfterBuild>0</RunDebugAfterBuild>
-          <TargetSelection>17</TargetSelection>
+          <TargetSelection>0</TargetSelection>
           <SimDlls>
             <CpuDll></CpuDll>
             <CpuDllArguments></CpuDllArguments>
@@ -582,11 +582,6 @@
               <FilePath>..\..\src\svc_diagnostico.c</FilePath>
             </File>
             <File>
-              <FileName>hal_ws2812_gpio.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\src\hal_ws2812_gpio.h</FilePath>
-            </File>
-            <File>
               <FileName>drv_ws2812.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\src\drv_ws2812.c</FilePath>
@@ -605,6 +600,11 @@
               <FileName>app_led_race.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\src\app_led_race.c</FilePath>
+            </File>
+            <File>
+              <FileName>hal_ws2812.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\hal_ws2812.h</FilePath>
             </File>
           </Files>
         </Group>

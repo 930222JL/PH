@@ -7,7 +7,7 @@ static volatile uint32_t s_monitores[MONITOR_NUMBER] = MONITOR_LIST;
 
 // Inicializa los pines de los monitores configurándolos como salidas y poniéndolos a nivel bajo (0)
 void drv_monitor_iniciar(void){
-	for(uint16_t i=0;i<MONITOR_NUMBER;i++){
+	for(uint8_t i=0;i<MONITOR_NUMBER;i++){
 		hal_gpio_sentido(s_monitores[i],HAL_GPIO_PIN_DIR_OUTPUT); // Configura el pin del monitor i como salida
 		hal_gpio_escribir(s_monitores[i],0);                      // Establece el pin a 0 (nivel bajo)
 	}

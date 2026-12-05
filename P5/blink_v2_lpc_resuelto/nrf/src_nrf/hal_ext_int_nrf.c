@@ -21,17 +21,25 @@ void hal_ext_int_iniciar(void (*f_callback_isr)(uint32_t canal)){
 }
 
 /* Asigna un pin a un canal GPIOTE libre y lo configura como entrada pull-up por flanco de bajada. */
-void hal_ext_int_config_pin(uint32_t canal){
+uint8_t hal_ext_int_config_pin(uint32_t pin){
+	uint16_t canal=0;
+	while(canal<NUM_CHANNELS){
+		if(!canales[canal])break;
+		canal++;
+	}
+	if(canal==NUM_CHANNELS)return -1;
 	if(canal<NUM_CHANNELS && !canales[canal]){
 		NRF_GPIOTE->INTENCLR=(1<<canal);
 		/* Configura el canal GPIOTE en modo Evento por flanco de bajada */
 		NRF_GPIOTE->CONFIG[canal]=
 			(GPIOTE_CONFIG_MODE_Event      << GPIOTE_CONFIG_MODE_Pos) |		//configura el pin como un input en IN[n]
-			(GPIOTE_BIT(canal)               << GPIOTE_CONFIG_PSEL_Pos) |		//configura el bit del pint
-			(GPIOTE_PUERTO(canal)            << GPIOTE_CONFIG_PORT_Pos) |		//configura el puerto del pin
+			(GPIOTE_BIT(pin)               << GPIOTE_CONFIG_PSEL_Pos) |		//configura el bit del pint
+			(GPIOTE_PUERTO(pin)            << GPIOTE_CONFIG_PORT_Pos) |		//configura el puerto del pin
 			(GPIOTE_CONFIG_POLARITY_HiToLo << GPIOTE_CONFIG_POLARITY_Pos);//configura que cuando se pulse se limpie de CRL[n] i se genere evento en IN[n]
 		NRF_GPIOTE->EVENTS_IN[canal]=0;
-		NRF_GPIOTE->INTENSET(1<<canal);
+		canales[canal]=true;
+		hal_ext_int_habilitar(canal);
+		return canal;
 	}
 }
 

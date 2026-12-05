@@ -29,8 +29,8 @@ static void overflow(){
 
 /* Limpia la tabla de suscripciones y registra el propio gestor para eventos de actividad */
 void rt_GE_iniciar(void){
-	for(uint16_t i=0;i<EVENT_TYPES;i++){
-			for(uint16_t j=0;j<rt_GE_MAX_SUSCRITOS;j++){
+	for(uint8_t i=0;i<EVENT_TYPES;i++){
+			for(uint8_t j=0;j<rt_GE_MAX_SUSCRITOS;j++){
 				suscripciones[i][j].f=NULL;
 				suscripciones[i][j].prioridad=0;
 			}
@@ -51,7 +51,7 @@ void rt_GE_lanzador(void){
 		/* Extrae el siguiente evento de la cola FIFO */
 		if(rt_FIFO_extraer(&id,&data,&t)){
 			/* Notifica a todos los modulos suscritos a ese evento */
-			for(uint16_t i=0;i<rt_GE_MAX_SUSCRITOS;i++){
+			for(uint8_t i=0;i<rt_GE_MAX_SUSCRITOS;i++){
 				svc_GE_callback_t f=suscripciones[id][i].f;
 				if(f==NULL) break;
 				f(id,data);
@@ -80,14 +80,14 @@ void rt_GE_actualizar(EVENTO_T ID_evento, uint32_t auxiliar){
 /* Suscribe un callback a un evento, insertandolo ordenado por prioridad (menor numero = mayor prioridad) */
 void svc_GE_suscribir(EVENTO_T ID_evento, uint8_t prioridad, svc_GE_callback_t f_callback){
 	if(ID_evento == ev_VOID || ID_evento >= EVENT_TYPES || f_callback == 0) return;
-	uint16_t n=0;
+	uint8_t n=0;
 	/* Busca el final de la lista y evita suscripciones duplicadas */
 	while(n<rt_GE_MAX_SUSCRITOS && suscripciones[ID_evento][n].f!=NULL){
 		if(suscripciones[ID_evento][n].f==f_callback)return;
 		n++;
 	}
 	if(n==rt_GE_MAX_SUSCRITOS) overflow();
-	uint16_t i=n;
+	uint8_t i=n;
 
 	/* Desplaza elementos para mantener el orden por prioridad */
 	while(i>0 && suscripciones[ID_evento][i].prioridad>prioridad){
@@ -101,7 +101,7 @@ void svc_GE_suscribir(EVENTO_T ID_evento, uint8_t prioridad, svc_GE_callback_t f
 /* Elimina una suscripcion y compacta el array hacia la izquierda para no dejar huecos */
 void svc_GE_cancelar(EVENTO_T ID_evento, svc_GE_callback_t f_callback){
 	if(ID_evento == ev_VOID || ID_evento >= EVENT_TYPES || f_callback == 0) return;
-	uint16_t n=0;
+	uint8_t n=0;
 	while(n<rt_GE_MAX_SUSCRITOS && suscripciones[ID_evento][n].f!=f_callback){
 		n++;
 	}

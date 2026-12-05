@@ -1,4 +1,5 @@
 #include "hal_spi_easydma.h"
+#include "hal_gpio.h"
 #include <nrf.h>
 
 static bool s_spi_busy=false;
@@ -17,10 +18,12 @@ bool hal_spi_easydma_iniciar(const hal_spi_easydma_config_t *cfg, hal_spi_easydm
 	s_cb=callback;
 	
 	NRF_SPIM3->ENABLE=0;
-	NRF_SPIM3->PSEL.SCK = (((cfg->sck_port << 5) | (cfg->cs_pin)) & 0xFFFFFFFF);
-	NRF_SPIM3->PSEL.MOSI = (((cfg->sck_port << 5) | (cfg->cs_pin)) & 0xFFFFFFFF);
-	NRF_SPIM3->PSEL.MISO = (((cfg->sck_port << 5) | (cfg->cs_pin)) & 0xFFFFFFFF);
-	NRF_SPIM3->PSEL.CSN = (((cfg->sck_port << 5) | (cfg->cs_pin)) & 0xFFFFFFFF);
+	NRF_SPIM3->PSEL.SCK = ((cfg->sck_port << 5) | (cfg->sck_pin));
+	NRF_SPIM3->PSEL.MOSI = ((cfg->mosi_port << 5) | cfg->mosi_pin);
+	hal_gpio_sentido(((cfg->sck_port << 5) | cfg->sck_pin),HAL_GPIO_PIN_DIR_OUTPUT);
+	hal_gpio_sentido(((cfg->mosi_port << 5) | (cfg->mosi_pin)),HAL_GPIO_PIN_DIR_OUTPUT);
+	NRF_SPIM3->PSEL.MISO =(cfg->miso_pin);
+	NRF_SPIM3->PSEL.CSN = (cfg->cs_pin);
 	
 	NRF_SPIM3->CONFIG = 0u;
 	NRF_SPIM3->FREQUENCY=0x40000000;
@@ -44,7 +47,7 @@ bool hal_spi_easydma_iniciar(const hal_spi_easydma_config_t *cfg, hal_spi_easydm
 }
 
 bool hal_spi_easydma_transmitir(const uint8_t *buffer_ram, uint16_t bytes){
-	if (!s_spi_initialized || buffer_ram == 0 || bytes == 0u || s_spi_busy)return false;
+	if (!inicializado || buffer_ram == 0 || bytes == 0u || s_spi_busy)return false;
 	s_spi_busy=true;
 	NRF_SPIM3->EVENTS_END=0;
 	NRF_SPIM3->TXD.PTR = (uint32_t)(uintptr_t)buffer_ram;

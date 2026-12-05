@@ -18,6 +18,7 @@
  * Universidad de Zaragoza
  * ****************************************************************************/
 
+
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdbool.h>
@@ -37,6 +38,8 @@
 #include "rt_fifo.h"
 #include "rt_fifo_test.h"
 #include "app_led_race.h"
+
+ #ifdef DEBUG
 
 /* Constante de retardo en milisegundos */
 #define RETARDO_MS 500u 		 /* ejemplo: medio segundo */
@@ -209,7 +212,7 @@ int main(void){
 	Num_Leds = drv_leds_iniciar();
 	drv_monitor_iniciar();
 	svc_diagnostico_iniciar();
-	drv_consumo_iniciar();
+	drv_consumo_iniciar(5);
 	rt_GE_iniciar();
 	svc_alarma_iniciar(rt_FIFO_encolar);
 	drv_botones_iniciar(rt_FIFO_encolar);
@@ -230,7 +233,9 @@ int main(void){
 			//blink_v4((LED_id_t)4);
 			//bit_counter_strike();
 			//drv_watchdog_probar_bloqueo();
-			app_led_race_seleccion_jugadores();
+			//app_encender_tira();
+			//app_encender_tira();
+			//app_led_race_seleccion_jugadores();
 			//app_led_race_velocidades_coches();
 			//test();
     }
@@ -239,3 +244,29 @@ int main(void){
     while (1) { /* idle */ }
     /* return 0; */
 }
+
+#else
+
+int main(void){
+	uint32_t Num_Leds;
+
+  /* Init tiempo, es un reloj que indica el tiempo desde que comenzo la ejecución */
+	bool error = drv_tiempo_iniciar(); // para la sesion 2 de practica 2
+	
+	hal_gpio_iniciar();	// llamamos a iniciar gpio antesde que lo hagan los drivers
+	
+	/* Configurar LEDs (IDs válidos: 1..num_leds) */
+	Num_Leds = drv_leds_iniciar();
+	drv_monitor_iniciar();
+	svc_diagnostico_iniciar();
+	drv_consumo_iniciar(5);
+	rt_GE_iniciar();
+	svc_alarma_iniciar(rt_FIFO_encolar);
+	drv_botones_iniciar(rt_FIFO_encolar);
+	drv_watchdog_iniciar(5000);
+	app_led_race_inicializar();
+	
+	app_led_race_iniciar_juego();
+}
+
+#endif
