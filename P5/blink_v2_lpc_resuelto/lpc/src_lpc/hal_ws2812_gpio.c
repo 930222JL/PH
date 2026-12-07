@@ -51,7 +51,7 @@ bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size)
 {
     uint16_t i;
     if (!s_initialized) return false;
-    for (i = 0u; i <BYTES_DATOS ; i+=3) {
+    for (i = 0u; i <size ; i+=3) {
         send_byte(datos[i+1]);
         send_byte(datos[i]);
         send_byte(datos[i+2]);

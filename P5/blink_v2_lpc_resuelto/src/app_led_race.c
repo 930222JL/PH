@@ -174,7 +174,6 @@ void app_led_race_velocidades_coches(void){
 	svc_alarma_activar(svc_alarma_codificar(true,PERIODO_ACTUALIZACION,0),ev_AVANZAR_FOTOGRAMA,0);
 	rt_GE_lanzador();
 }
-<<<<<<< HEAD
 
 void app_encender_tira(void){
 	drv_ledstrip_asignar_color(ROJO,colores[ROJO].r,colores[ROJO].g,colores[ROJO].b);
@@ -246,7 +245,7 @@ void app_led_race_inicializar(void){
 }
 
 void actualizar_posicion(EVENTO_T ID_evento,uint32_t auxData){
-	if(ID_evento==ev_PULSAR_BOTON && auxData<num_jugadores+1){
+	if(ID_evento==ev_PULSAR_BOTON){
 		for(uint8_t i=0;i<num_jugadores;i++){
 			if(jugadores[i].boton==auxData){
 				jugadores[i].pos++;
@@ -315,6 +314,7 @@ void avanzar_fotograma(EVENTO_T ID_evento, uint32_t auxData){
 			}
 			if(jugadores[i].vuelta>=2){
 				app_led_race_actualizar(ev_FIN_CARRERA,i);
+				return;
 			}
 			if(circuito[jugadores[i].pos]==0){
 				circuito[jugadores[i].pos]=jugadores[i].coche;
@@ -339,8 +339,5 @@ void app_led_race_iniciar_juego(void){
 	rt_GE_lanzador();
 }
 
-
-
 #endif
-=======
->>>>>>> 3ba2f60c88dd10b61bd667231eca36695af8669e
+

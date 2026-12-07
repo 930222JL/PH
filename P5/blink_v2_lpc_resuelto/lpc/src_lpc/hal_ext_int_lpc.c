@@ -45,31 +45,36 @@ void hal_ext_int_iniciar(void (*f_callback_isr)(uint32_t canal)){
 /* Configura la funcion alternativa del pin (PINSEL), el slot del VIC y el despertar (EXTWAKE). */
 uint8_t hal_ext_int_config_pin(uint32_t canal){
 	switch(canal){
-		case 0:
+		case 16:
 			VICVectAddr2=(unsigned long)eint0_isr;
 			VICVectCntl2=(1<<5) | pin_vic[0];
 			configurado[0]=true;
-			break;
+			EXTINT=(1U<<0);
+			EXTWAKE=(1U<<0);
+			VICIntEnable=(1U<<pin_vic[0]);
+			return 0;
 		
-		case 1:
+		case 14:
 			VICVectAddr3=(unsigned long)eint1_isr;
 			VICVectCntl3=(1<<5) | pin_vic[1];
 			configurado[1]=true;
-			break;
+			EXTINT=(1U<<1);
+		EXTWAKE=(1U<<1);
+		VICIntEnable=(1U<<pin_vic[1]);
+			return 1;
 		
-		case 2:
+		case 15:
 			VICVectAddr4=(unsigned long)eint2_isr;
 			VICVectCntl4=(1<<5) | pin_vic[2];
 			configurado[2]=true;
-			break;
+			EXTINT=(1U<<2);
+			EXTWAKE=(1U<<2);
+			VICIntEnable=(1U<<pin_vic[2]);
+			return 2;
 		
 		default: 
-			break;
+			return -1;
 	}
-	EXTINT=(1U<<canal);
-	EXTWAKE=(1U<<canal);
-	VICIntEnable=(1U<<pin_vic[canal]);
-	return canal;
 }
 /* Deshabilita la interrupcion externa en el VIC. */
 void hal_ext_int_deshabilitar(uint32_t canal){
