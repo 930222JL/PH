@@ -10,7 +10,7 @@
 #define BYTES_FRAME (BYTES_DATOS+BYTES_RESET)
 
 static uint8_t s_dma_buffer[BYTES_FRAME];
-static bool s_busy=false;
+static volatile bool s_busy=false;
 static bool s_initialized=false;
 
 void fin_trama(void){
@@ -72,10 +72,11 @@ bool codificar(const uint8_t *datos,uint16_t size, uint8_t *out){
 
 bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size){
 	if (!s_initialized || s_busy || hal_spi_easydma_busy())return false;
-  codificar(datos,size,s_dma_buffer);
-  memset(&s_dma_buffer[BYTES_DATOS], 0, BYTES_RESET);
+	uint16_t tamaño_datos=size_t*5;
+  If(!codificar(datos,size,s_dma_buffer))return false;
+  memset(&s_dma_buffer[tamaño_datos], 0, BYTES_RESET);
   s_busy = true;
-	if(!hal_spi_easydma_transmitir(s_dma_buffer,BYTES_FRAME)){
+	if(!hal_spi_easydma_transmitir(s_dma_buffer,tamaño_datos+BYTES_RESET)){
 		s_busy=false;
 		return false;
 	}

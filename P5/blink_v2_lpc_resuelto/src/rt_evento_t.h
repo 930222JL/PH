@@ -20,8 +20,10 @@ typedef enum{
 	ev_APAGAR_SEMAFORO=15,
 	ev_CARRERA_INICIO=16,
 	ev_FIN_CARRERA=17,
+	ev_ALIMENTAR=18,
+	ev_INICIAR_JUEGO=19,
 } EVENTO_T;
 
-#define EVENT_TYPES 18
+#define EVENT_TYPES 20
 
 #endif

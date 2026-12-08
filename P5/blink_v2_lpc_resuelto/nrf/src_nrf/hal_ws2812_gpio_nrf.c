@@ -1,5 +1,6 @@
 #ifdef GPIO
 #include "hal_ws2812.h"
+#include "hal_irq.h"
 #include <nrf.h>
 
 #define MAX_LEDS 162
@@ -89,13 +90,16 @@ bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size)
 {
     uint16_t i;
     if (!s_initialized) return false;
-    for (i = 0u; i <BYTES_DATOS ; i+=3) {
+		uint32_t estado=hal_irq_estado();
+		hal_irq_desactivar();
+    for (i = 0u; i <size ; i+=3) {
         send_byte(datos[i+1]);
         send_byte(datos[i]);
         send_byte(datos[i+2]);
     }
     NRF_P0->OUTCLR = s_mask;
     pausa_latch_demo();
+		hal_irq_activar(estado);
     return true;
 }
 

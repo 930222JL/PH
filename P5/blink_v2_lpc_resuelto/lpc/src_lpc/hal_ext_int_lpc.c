@@ -50,7 +50,7 @@ uint8_t hal_ext_int_config_pin(uint32_t canal){
 			VICVectCntl2=(1<<5) | pin_vic[0];
 			configurado[0]=true;
 			EXTINT=(1U<<0);
-			EXTWAKE=(1U<<0);
+			EXTWAKE|=(1U<<0);
 			VICIntEnable=(1U<<pin_vic[0]);
 			return 0;
 		
@@ -59,8 +59,8 @@ uint8_t hal_ext_int_config_pin(uint32_t canal){
 			VICVectCntl3=(1<<5) | pin_vic[1];
 			configurado[1]=true;
 			EXTINT=(1U<<1);
-		EXTWAKE=(1U<<1);
-		VICIntEnable=(1U<<pin_vic[1]);
+			EXTWAKE|=(1U<<1);
+			VICIntEnable=(1U<<pin_vic[1]);
 			return 1;
 		
 		case 15:
@@ -68,7 +68,7 @@ uint8_t hal_ext_int_config_pin(uint32_t canal){
 			VICVectCntl4=(1<<5) | pin_vic[2];
 			configurado[2]=true;
 			EXTINT=(1U<<2);
-			EXTWAKE=(1U<<2);
+			EXTWAKE|=(1U<<2);
 			VICIntEnable=(1U<<pin_vic[2]);
 			return 2;
 		

@@ -35,8 +35,8 @@ void drv_botones_iniciar(void (*cb_a_llamar)(EVENTO_T ID_evento,uint32_t auxData
 		botones[i].pulsado=false;
 		botones[i].interrupciones=true;
 		botones[i].salida=false;
-		botones[i].canal=hal_ext_int_config_pin(botones[i].pin);
 		hal_gpio_config_boton(botones[i].pin);
+		botones[i].canal=hal_ext_int_config_pin(botones[i].pin);
 	}
 	svc_GE_suscribir(ev_PULSAR_BOTON,0,drv_botones_actualizar);
 	svc_GE_suscribir(ev_BOTON_MUESTREO,0,drv_botones_actualizar);
@@ -45,9 +45,13 @@ void drv_botones_iniciar(void (*cb_a_llamar)(EVENTO_T ID_evento,uint32_t auxData
 
 /* Callback ejecutado desde la ISR cuando se pulsa un boton: deshabilita su IRQ y encola el evento. */
 void drv_botones_pulsar_boton(uint32_t canal){
-	hal_ext_int_deshabilitar(canal);
-	botones[canal].pulsado=true;
-	f_cb(ev_PULSAR_BOTON,canal+1);
+	for(uint8_t i=0;i<BUTTONS_NUMBER;i++){
+		if(botones[i].canal==canal){
+			hal_ext_int_deshabilitar(botones[i].canal);
+			botones[i].pulsado=true;
+			f_cb(ev_PULSAR_BOTON,i+1);
+		}
+	}
 }
 
 /* Maquina de estados anti-rebote ejecutada en contexto de usuario desde el gestor de eventos. */
@@ -67,15 +71,14 @@ void drv_botones_actualizar(EVENTO_T ID_evento,uint32_t auxData){
 		case ev_BOTON_MUESTREO:
 			/* Comprueba periodicamente si el boton sigue presionado o ya se solto */
 			for(uint8_t i=0;i<BUTTONS_NUMBER;i++){
-				if(botones[i].pulsado && !botones[i].interrupciones){
+				if(botones[i].pulsado && !botones[i].interrupciones && !botones[i].salida){
 					if(hal_gpio_leer(botones[i].pin)){
 						/* Sigue pulsado: reprograma muestreo cada 10 ms */
 						tiempo_pulsado[i]++;
 						if(tiempo_pulsado[i]==TIEMPO_FIN) rt_FIFO_encolar(ev_INACTIVIDAD,0);
-						svc_alarma_activar(svc_alarma_codificar(true,10,0),ev_BOTON_MUESTREO,0);
+						svc_alarma_activar(svc_alarma_codificar(false,10,0),ev_BOTON_MUESTREO,0);
 					}else{
-						/* Se ha soltado: cancela muestreo y espera 10 ms por rebotes de liberacion */
-						svc_alarma_activar(0,ev_BOTON_MUESTREO,0);
+						/* Se ha soltado: espera 10 ms por rebotes de liberacion */;
 						botones[i].salida=true;
 						svc_alarma_activar(svc_alarma_codificar(false,10,0),ev_BOTON_REBOTES,0);
 					}
@@ -90,7 +93,7 @@ void drv_botones_actualizar(EVENTO_T ID_evento,uint32_t auxData){
 					botones[i].salida=false;
 					botones[i].pulsado=false;
 					botones[i].interrupciones=true;
-					hal_ext_int_habilitar(i);
+					hal_ext_int_habilitar(botones[i].canal);
 				}
 			}
 			break;

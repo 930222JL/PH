@@ -15,13 +15,14 @@
 #define PERIODO_ACTUALIZACION 100
 
 typedef enum {
-		BLANCO=0,     
+		NEGRO=0,     
     AMARILLO=1, 
     MORADO=2,       
     AZUL=3,
 		NARANJA=4,
 		ROJO=5,
 		VERDE=6,
+		BLANCO=255,
 }color;
 
 typedef enum{
@@ -188,7 +189,7 @@ void app_encender_tira(void){
 #define PERIODO_ACTUALIZACION 25
 
 typedef enum {
-		BLANCO=0,     
+		NEGRO=0,     
     AMARILLO=1, 
     MORADO=2,       
     AZUL=3,
@@ -196,6 +197,7 @@ typedef enum {
 		ROJO=5,
 		VERDE=6,
 		ROSA=7,
+		BLANCO=255,
 }color;
 
 typedef enum{
@@ -217,16 +219,6 @@ typedef struct{
 	uint8_t led;
 	velocidad v;
 } velocidad_led;
-
-const velocidad_led velocidades_circuito1[19]={
-	{3,LENTO},{7,NORMAL},{11,RAPIDO},{15,NORMAL},{17,RAPIDO},{19,NORMAL},{20,LENTO},{25,NORMAL},{29,LENTO},{33,NORMAL},{38,LENTO},{45,NORMAL},{47,RAPIDO},{53,NORMAL},
-	{64,LENTO},{67,NORMAL},{72,NORMAL},{76,LENTO},{80,NORMAL},
-};
-
-const velocidad_led velocidades_circuito2[24]={
-	{8,LENTO},{15,NORMAL},{27,LENTO},{34,NORMAL},{36,LENTO},{42,NORMAL},{44,LENTO},{46,NORMAL},{51,LENTO},{58,NORMAL},{62,LENTO},{67,NORMAL},{70,RAPIDO},{78,LENTO},
-	{92,NORMAL},{96,LENTO},{102,RAPIDO},{110,NORMAL},{118,LENTO},{126,NORMAL},{136,LENTO},{142,NORMAL},{154,LENTO},{157,NORMAL},
-};
 
 const rgb colores[NUM_COLORES]={
 	{0,0,0}, {255,255,0}, {128,0,128}, {0,0,255},
@@ -264,8 +256,16 @@ void anyadir_jugador(EVENTO_T ID_evento,uint32_t auxData){
 	}
 }
 
+void avanzar_fotograma(EVENTO_T ID_evento, uint32_t auxData);
+
 void app_led_race_actualizar(EVENTO_T ID_evento, uint32_t auxData){
 	switch(ID_evento){
+		case ev_INICIAR_JUEGO:
+			num_jugadores=0;
+			svc_GE_suscribir(ev_PULSAR_BOTON,3,anyadir_jugador);
+			svc_GE_suscribir(ev_AVANZAR_FOTOGRAMA,0,avanzar_fotograma);
+			drv_ledstrip_pintar_tira(NEGRO);
+			break;
 		case ev_ANYADIR_JUGADOR:
 			jugadores[num_jugadores].boton=auxData;
 			jugadores[num_jugadores].coche=auxData+1;
@@ -277,7 +277,7 @@ void app_led_race_actualizar(EVENTO_T ID_evento, uint32_t auxData){
 			break;
 		case ev_INICIO:
 			svc_GE_cancelar(ev_PULSAR_BOTON,anyadir_jugador);
-			drv_ledstrip_pintar_tira(BLANCO);
+			drv_ledstrip_pintar_tira(NEGRO);
 			svc_alarma_activar(svc_alarma_codificar(false,1000,0),ev_ENCENDER_SEMAFORO,0);
 			break;
 		case ev_ENCENDER_SEMAFORO:
@@ -289,16 +289,25 @@ void app_led_race_actualizar(EVENTO_T ID_evento, uint32_t auxData){
 			}
 			break;
 		case ev_APAGAR_SEMAFORO:
-			drv_ledstrip_pintar_tira(BLANCO);
+			drv_ledstrip_pintar_tira(NEGRO);
 			svc_alarma_activar(svc_alarma_codificar(false,500,0),ev_ENCENDER_SEMAFORO,auxData);
 			break;
 		case ev_CARRERA_INICIO:
+			svc_GE_suscribir(ev_INACTIVIDAD,0,rt_GE_actualizar);
 			svc_GE_suscribir(ev_PULSAR_BOTON,0,actualizar_posicion);
+			svc_GE_suscribir(ev_AVANZAR_FOTOGRAMA,0,avanzar_fotograma);
 			svc_alarma_activar(svc_alarma_codificar(true,PERIODO_ACTUALIZACION,0),ev_AVANZAR_FOTOGRAMA,0);
 			break;
 		case ev_FIN_CARRERA:
+			svc_GE_cancelar(ev_PULSAR_BOTON,actualizar_posicion);
+			svc_GE_cancelar(ev_INACTIVIDAD,rt_GE_actualizar);
+			svc_GE_cancelar(ev_AVANZAR_FOTOGRAMA,avanzar_fotograma);
 			svc_alarma_activar(svc_alarma_codificar(false,0,0),ev_AVANZAR_FOTOGRAMA,0);
 			drv_ledstrip_pintar_tira(jugadores[auxData].coche);
+			svc_alarma_activar(svc_alarma_codificar(false,5000,0),ev_INICIAR_JUEGO,0);
+			break;
+		default:
+			break;
 	}
 }
 
@@ -330,12 +339,11 @@ void app_led_race_iniciar_juego(void){
 	for(uint8_t i=1;i<NUM_COLORES;i++){
 		drv_ledstrip_asignar_color(i,colores[i].r,colores[i].g, colores[i].b);
 	}
-	svc_GE_suscribir(ev_PULSAR_BOTON,3,anyadir_jugador);
-	svc_GE_suscribir(ev_AVANZAR_FOTOGRAMA,0,avanzar_fotograma);
+	svc_GE_suscribir(ev_INICIAR_JUEGO,0,app_led_race_actualizar);
 	svc_GE_suscribir(ev_INICIO,0,app_led_race_actualizar);
 	svc_GE_suscribir(ev_ENCENDER_SEMAFORO,0,app_led_race_actualizar);
 	svc_GE_suscribir(ev_APAGAR_SEMAFORO,0,app_led_race_actualizar);
-	svc_alarma_activar(svc_alarma_codificar(false,3000,0),ev_INACTIVIDAD,0);
+	app_led_race_actualizar(ev_INICIAR_JUEGO,0);
 	rt_GE_lanzador();
 }
 

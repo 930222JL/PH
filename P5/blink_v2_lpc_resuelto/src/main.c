@@ -263,7 +263,7 @@ int main(void){
 	rt_GE_iniciar();
 	svc_alarma_iniciar(rt_FIFO_encolar);
 	drv_botones_iniciar(rt_FIFO_encolar);
-	drv_watchdog_iniciar(5000);
+	drv_watchdog_iniciar(1000);
 	app_led_race_inicializar();
 	
 	app_led_race_iniciar_juego();

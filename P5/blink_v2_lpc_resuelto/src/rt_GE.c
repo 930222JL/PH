@@ -35,7 +35,6 @@ void rt_GE_iniciar(void){
 				suscripciones[i][j].prioridad=0;
 			}
 	}
-	svc_GE_suscribir(ev_INACTIVIDAD,0,rt_GE_actualizar);
 	svc_GE_suscribir(ev_PULSAR_BOTON,0,rt_GE_actualizar);
 }
 
@@ -44,8 +43,10 @@ void rt_GE_lanzador(void){
 	EVENTO_T id;
 	uint32_t data;
 	Tiempo_us_t t;
-	/* Programa alarma inicial de inactividad a 15 segundos */
-	svc_alarma_activar(svc_alarma_codificar(false,15000,0),ev_INACTIVIDAD,0);
+	/* Programa alarma inicial de inactividad a 5 segundos */
+	svc_alarma_activar(svc_alarma_codificar(false,5000,0),ev_INACTIVIDAD,0);
+	svc_GE_suscribir(ev_ALIMENTAR,0,drv_watchdog_alimentar);
+	svc_alarma_activar(svc_alarma_codificar(true,50,0),ev_ALIMENTAR,0);
 	
 	while(1){
 		/* Extrae el siguiente evento de la cola FIFO */
@@ -56,7 +57,7 @@ void rt_GE_lanzador(void){
 				if(f==NULL) break;
 				f(id,data);
 			}
-			drv_watchdog_alimentar();	/* Refresca el watchdog tras procesar actividad */
+				/* Refresca el watchdog tras procesar actividad */
 		}else{
 			/* Si no hay eventos pendientes, pone la CPU en modo espera (WFI) */
 			drv_consumo_esperar();
@@ -71,7 +72,7 @@ void rt_GE_actualizar(EVENTO_T ID_evento, uint32_t auxiliar){
 			drv_consumo_dormir();
 		default:
 			/* Rearma la alarma de inactividad a 10 segundos */
-			svc_alarma_activar(svc_alarma_codificar(false,10000,0),ev_INACTIVIDAD,0);
+			svc_alarma_activar(svc_alarma_codificar(false,5000,0),ev_INACTIVIDAD,0);
 	}
 }
 

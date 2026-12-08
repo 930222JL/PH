@@ -132,7 +132,7 @@
         <SetRegEntry>
           <Number>0</Number>
           <Key>DLGDARM</Key>
-          <Name>(134=-1,-1,-1,-1,0)(135=-1,-1,-1,-1,0)(107=-1,-1,-1,-1,0)(108=-1,-1,-1,-1,0)(106=-1,-1,-1,-1,0)(105=83,427,273,671,0)(80=948,454,1459,864,1)(104=406,379,722,798,1)(100=429,635,1012,817,1)(113=165,202,550,643,0)(112=-1,-1,-1,-1,0)(136=-1,-1,-1,-1,0)(117=-1,-1,-1,-1,0)(110=-1,-1,-1,-1,0)(111=-1,-1,-1,-1,0)(114=-1,-1,-1,-1,0)(115=-1,-1,-1,-1,0)(116=1072,523,1298,773,0)</Name>
+          <Name>(134=-1,-1,-1,-1,0)(135=-1,-1,-1,-1,0)(107=-1,-1,-1,-1,0)(108=-1,-1,-1,-1,0)(106=-1,-1,-1,-1,0)(105=83,427,273,671,0)(80=866,454,1377,864,1)(104=486,389,802,808,0)(100=953,311,1536,493,1)(113=165,202,550,643,0)(112=-1,-1,-1,-1,0)(136=-1,-1,-1,-1,0)(117=-1,-1,-1,-1,0)(110=-1,-1,-1,-1,0)(111=-1,-1,-1,-1,0)(114=-1,-1,-1,-1,0)(115=-1,-1,-1,-1,0)(116=1072,523,1298,773,0)</Name>
         </SetRegEntry>
         <SetRegEntry>
           <Number>0</Number>
@@ -149,9 +149,9 @@
         <Bp>
           <Number>0</Number>
           <Type>0</Type>
-          <LineNumber>22</LineNumber>
+          <LineNumber>23</LineNumber>
           <EnabledFlag>1</EnabledFlag>
-          <Address>5576</Address>
+          <Address>5720</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
@@ -160,14 +160,14 @@
           <BreakIfRCount>1</BreakIfRCount>
           <Filename>&lt;1&gt;..\src_lpc\hal_ws2812_gpio.c</Filename>
           <ExecCommand>printf("%u,0\n", states)</ExecCommand>
-          <Expression>\\blink_lpc\../src_lpc/hal_ws2812_gpio.c\22</Expression>
+          <Expression>\\blink_lpc\../src_lpc/hal_ws2812_gpio.c\23</Expression>
         </Bp>
         <Bp>
           <Number>1</Number>
           <Type>0</Type>
-          <LineNumber>20</LineNumber>
+          <LineNumber>21</LineNumber>
           <EnabledFlag>1</EnabledFlag>
-          <Address>5496</Address>
+          <Address>5728</Address>
           <ByteObject>0</ByteObject>
           <HtxType>0</HtxType>
           <ManyObjects>0</ManyObjects>
@@ -176,7 +176,7 @@
           <BreakIfRCount>1</BreakIfRCount>
           <Filename>&lt;1&gt;..\src_lpc\hal_ws2812_gpio.c</Filename>
           <ExecCommand>printf("%u,1\n", states)</ExecCommand>
-          <Expression>\\blink_lpc\../src_lpc/hal_ws2812_gpio.c\20</Expression>
+          <Expression>\\blink_lpc\../src_lpc/hal_ws2812_gpio.c\21</Expression>
         </Bp>
       </Breakpoint>
       <MemoryWindow1>

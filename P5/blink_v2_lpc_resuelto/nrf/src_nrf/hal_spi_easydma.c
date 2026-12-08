@@ -2,7 +2,7 @@
 #include "hal_gpio.h"
 #include <nrf.h>
 
-static bool s_spi_busy=false;
+static volatile bool s_spi_busy=false;
 static bool inicializado=false;
 static hal_spi_easydma_callback_t s_cb;
 
