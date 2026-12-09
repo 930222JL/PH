@@ -260,6 +260,7 @@ int main(void){
 	drv_monitor_iniciar();
 	svc_diagnostico_iniciar();
 	drv_consumo_iniciar(5);
+	rt_FIFO_inicializar();
 	rt_GE_iniciar();
 	svc_alarma_iniciar(rt_FIFO_encolar);
 	drv_botones_iniciar(rt_FIFO_encolar);

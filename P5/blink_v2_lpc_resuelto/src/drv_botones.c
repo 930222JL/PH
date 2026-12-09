@@ -72,7 +72,7 @@ void drv_botones_actualizar(EVENTO_T ID_evento,uint32_t auxData){
 			/* Comprueba periodicamente si el boton sigue presionado o ya se solto */
 			for(uint8_t i=0;i<BUTTONS_NUMBER;i++){
 				if(botones[i].pulsado && !botones[i].interrupciones && !botones[i].salida){
-					if(hal_gpio_leer(botones[i].pin)){
+					if(hal_gpio_leer(botones[i].pin) == BUTTONS_ACTIVE_STATE){
 						/* Sigue pulsado: reprograma muestreo cada 10 ms */
 						tiempo_pulsado[i]++;
 						if(tiempo_pulsado[i]==TIEMPO_FIN) rt_FIFO_encolar(ev_INACTIVIDAD,0);

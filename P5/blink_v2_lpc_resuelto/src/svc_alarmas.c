@@ -25,7 +25,7 @@ static volatile svc_alarma_callback_t s_cb;	/* Callback para encolar eventos en 
 static volatile alarma s_alarmas[svc_ALARMAS_MAX];	/* Pool estatico de alarmas */
 
 /* Bloquea el sistema marcando el monitor 4 si se supera el maximo de alarmas simultaneas */
-void overflow(){
+static void overflow(){
 	drv_monitor_marcar(MONITOR4);
 	while(1);
 }
@@ -62,7 +62,7 @@ void svc_alarma_activar(uint32_t alarma_flags,EVENTO_T ID_evento,uint32_t auxDat
 				s_alarmas[n].contador=0;
 				s_alarmas[n].tiempo=tiempo/svc_PERIODO_ALARMA;
 				s_alarmas[n].flags=(alarma_flags>>ALARMA_FLAGS_POS)&ALARMA_FLAGS_MASK;
-				s_alarmas[n].periodica=alarma_flags >> ALARMA_FLAGS_POS;
+				s_alarmas[n].periodica=((alarma_flags >> ALARMA_PERIODICA_POS) & 1u) != 0u;
 				s_alarmas[n].auxData=auxData;
 				return;
 			}
@@ -71,6 +71,7 @@ void svc_alarma_activar(uint32_t alarma_flags,EVENTO_T ID_evento,uint32_t auxDat
 		}
 		n++;
 	}
+	if(!activa) return;
 	/* Si no hay huecos disponibles, dispara error de desbordamiento */
 	if(n==svc_ALARMAS_MAX && libre==-1) overflow();
 	/* Asigna la nueva alarma en el primer slot libre encontrado */
@@ -79,7 +80,7 @@ void svc_alarma_activar(uint32_t alarma_flags,EVENTO_T ID_evento,uint32_t auxDat
 	s_alarmas[libre].tiempo=tiempo/svc_PERIODO_ALARMA;
 	s_alarmas[libre].contador=0;
 	s_alarmas[libre].flags=(alarma_flags>>ALARMA_FLAGS_POS)&ALARMA_FLAGS_MASK;
-	s_alarmas[libre].periodica=alarma_flags >> ALARMA_FLAGS_POS;
+	s_alarmas[libre].periodica=((alarma_flags >> ALARMA_PERIODICA_POS) & 1u) != 0u;
 	s_alarmas[libre].auxData=auxData;
 }
 
