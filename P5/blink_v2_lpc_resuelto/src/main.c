@@ -38,6 +38,7 @@
 #include "rt_fifo.h"
 #include "rt_fifo_test.h"
 #include "app_led_race.h"
+#include "drv_ws2812.h"
 
  #ifdef DEBUG
 
@@ -265,6 +266,7 @@ int main(void){
 	svc_alarma_iniciar(rt_FIFO_encolar);
 	drv_botones_iniciar(rt_FIFO_encolar);
 	drv_watchdog_iniciar(1000);
+	drv_ledstrip_iniciar(5);
 	app_led_race_inicializar();
 	
 	app_led_race_iniciar_juego();
