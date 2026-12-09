@@ -183,7 +183,7 @@ void app_encender_tira(void){
 
 #else
 
-#define NUM_LEDS 5
+#define NUM_LEDS 81
 #define MAX_JUGADORES 4
 #define NUM_COLORES 8
 #define PERIODO_ACTUALIZACION 25
@@ -262,8 +262,7 @@ void app_led_race_actualizar(EVENTO_T ID_evento, uint32_t auxData){
 	switch(ID_evento){
 		case ev_INICIAR_JUEGO:
 			num_jugadores=0;
-			svc_GE_suscribir(ev_PULSAR_BOTON,3,anyadir_jugador);
-			svc_GE_suscribir(ev_AVANZAR_FOTOGRAMA,0,avanzar_fotograma);
+			svc_GE_suscribir(ev_PULSAR_BOTON,0,anyadir_jugador);
 			drv_ledstrip_pintar_tira(NEGRO);
 			break;
 		case ev_ANYADIR_JUGADOR:
