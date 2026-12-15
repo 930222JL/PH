@@ -43,7 +43,7 @@ void hal_ext_int_iniciar(void (*f_callback_isr)(uint32_t canal)){
 }
 
 /* Configura la funcion alternativa del pin (PINSEL), el slot del VIC y el despertar (EXTWAKE). */
-uint8_t hal_ext_int_config_pin(uint32_t canal){
+int8_t hal_ext_int_config_pin(uint32_t canal){
 	switch(canal){
 		case 16:
 			VICVectAddr2=(unsigned long)eint0_isr;

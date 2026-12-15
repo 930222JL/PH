@@ -21,7 +21,7 @@ void hal_ext_int_iniciar(void (*f_callback_isr)(uint32_t canal)){
 }
 
 /* Asigna un pin a un canal GPIOTE libre y lo configura como entrada pull-up por flanco de bajada. */
-uint8_t hal_ext_int_config_pin(uint32_t pin){
+int8_t hal_ext_int_config_pin(uint32_t pin){
 	uint16_t canal=0;
 	while(canal<NUM_CHANNELS){
 		if(!canales[canal])break;

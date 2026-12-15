@@ -72,8 +72,6 @@ return true;
 
 bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size){
 if (!s_initialized || s_busy || hal_spi_easydma_busy())return false;
-  codificar(datos,size,s_dma_buffer);
-  memset(&s_dma_buffer[BYTES_DATOS], 0, BYTES_RESET);
 	uint16_t tamanyo_datos=size*5;
   if(!codificar(datos,size,s_dma_buffer))return false;
   memset(&s_dma_buffer[tamanyo_datos], 0, BYTES_RESET);

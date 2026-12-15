@@ -22,6 +22,7 @@ typedef enum{
 	ev_FIN_CARRERA=17,
 	ev_ALIMENTAR=18,
 	ev_INICIAR_JUEGO=19,
+	ev_PROBAR_ALARMA=20,
 } EVENTO_T;
 
 #define EVENT_TYPES 20

@@ -6,7 +6,7 @@
 #include "drv_tiempo.h"
 
 #define svc_ALARMAS_MAX 8
-#define svc_PERIODO_ALARMA 2
+#define svc_PERIODO_ALARMA 5
 
 typedef void (*svc_alarma_callback_t)(EVENTO_T ID_evento,uint32_t auxData);
 
@@ -17,4 +17,6 @@ uint32_t svc_alarma_codificar(bool periodico,Tiempo_ms_t retardo_ms,uint8_t flag
 void svc_alarma_activar(uint32_t alarma_flags,EVENTO_T ID_evento,uint32_t auxData);
 
 void svc_alarma_actualizar(EVENTO_T evento,uint32_t aux);
+
+uint32_t svc_alarmas_estadisticas(EVENTO_T ID_evento);
 #endif

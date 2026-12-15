@@ -258,6 +258,7 @@ int main(void){
 	
 	/* Configurar LEDs (IDs válidos: 1..num_leds) */
 	Num_Leds = drv_leds_iniciar();
+	(void) Num_Leds;
 	drv_monitor_iniciar();
 	svc_diagnostico_iniciar();
 	drv_consumo_iniciar(5);

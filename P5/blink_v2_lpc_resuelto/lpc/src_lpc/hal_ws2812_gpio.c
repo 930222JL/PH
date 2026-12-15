@@ -1,5 +1,5 @@
 #include "hal_ws2812.h"
-#include "hal_irq.h"
+#include "svc_sc.h"
 #include <LPC210x.H>
 
 #define MAX_LEDS 162
@@ -52,8 +52,7 @@ bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size)
 {
     uint16_t i;
     if (!s_initialized) return false;
-		uint32_t estado=hal_irq_estado();
-		hal_irq_desactivar();
+		uint32_t estado= svc_sc_entrar();
     for (i = 0u; i <size ; i+=3) {
         send_byte(datos[i+1]);
         send_byte(datos[i]);
@@ -61,7 +60,7 @@ bool hal_ws2812_mostrar(const uint8_t *datos,uint16_t size)
     }
     IOCLR = s_mask;
     demora(1000u);
-		hal_irq_activar(estado);
+		svc_sc_salir(estado);
     return true;
 }
 

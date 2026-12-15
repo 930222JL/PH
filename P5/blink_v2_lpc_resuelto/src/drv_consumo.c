@@ -5,7 +5,6 @@
 #include "drv_leds.h"
 #include "board.h" 
 
-static uint32_t leds[LEDS_NUMBER]=LEDS_LIST;
 static volatile uint32_t monitor;
 static volatile uint8_t tamanyo_tira;
 
@@ -20,13 +19,14 @@ void drv_consumo_esperar(void){
 }
 	
 void drv_consumo_dormir(void){
-	for(uint8_t i=0;i<LEDS_NUMBER;i++){
-		drv_led_establecer(leds[i],LED_OFF);
+	/* La tira guarda la ultima trama aunque el micro duerma: antes de dormir
+	 * se apagan los LEDs de la placa (ids 1..LEDS_NUMBER) y se pinta la tira
+	 * de negro, esperando a que la trama haya salido. */
+	for(LED_id_t id=1; id<=LEDS_NUMBER; id++){
+		drv_led_establecer(id, LED_OFF);
 	}
-	uint8_t tira[tamanyo_tira];
-	for(uint8_t i=0; i<tamanyo_tira;i++){
-		tira[i]=0;
+	if(drv_ledstrip_pintar_tira(0)){
+		while(drv_ledstrip_ocupado()){ }
 	}
-	drv_ledstrip_mostrar(tira,tamanyo_tira);
 	hal_consumo_dormir();
 }

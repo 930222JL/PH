@@ -31,7 +31,7 @@ unsigned int drv_ledstrip_iniciar(uint16_t nLeds)
     cfg.led_type  = (uint8_t)HAL_LED_TYPE_WS2812B;
     cfg.count     = nLeds;
     cfg.data_port = (uint8_t)0;
-    cfg.data_pin  = (int8_t)4;		
+    cfg.data_pin  = (int8_t)WS2812_PIN;		
 
     cfg.spi_instance = 3;
     cfg.spi_freq_hz  = 4000000u;

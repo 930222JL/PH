@@ -267,7 +267,7 @@ void app_led_race_actualizar(EVENTO_T ID_evento, uint32_t auxData){
 			break;
 		case ev_ANYADIR_JUGADOR:
 			jugadores[num_jugadores].boton=auxData;
-			jugadores[num_jugadores].coche=auxData+1;
+			jugadores[num_jugadores].coche=(color)(auxData+1);
 			jugadores[num_jugadores].pos=0;
 			jugadores[num_jugadores].vuelta=0;
 			drv_ledstrip_pintar_tira(jugadores[num_jugadores].coche);

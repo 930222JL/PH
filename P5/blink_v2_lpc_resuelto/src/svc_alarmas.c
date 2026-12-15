@@ -23,6 +23,8 @@ typedef struct{
 
 static volatile svc_alarma_callback_t s_cb;	/* Callback para encolar eventos en FIFO */
 static volatile alarma s_alarmas[svc_ALARMAS_MAX];	/* Pool estatico de alarmas */
+static uint16_t total_evento[EVENT_TYPES];
+static uint32_t total;
 
 /* Bloquea el sistema marcando el monitor 4 si se supera el maximo de alarmas simultaneas */
 static void overflow(){
@@ -36,6 +38,8 @@ void svc_alarma_iniciar(svc_alarma_callback_t cb_a_llamar){
 	for(uint8_t i=0;i<svc_ALARMAS_MAX;i++){
 		s_alarmas[i].activa=false;
 	}
+	total=0;
+	for(uint8_t i=0; i< EVENT_TYPES; i++)total_evento[i]=0;
 	svc_GE_suscribir(ev_A_PERIODICA,0,svc_alarma_actualizar);
 	drv_tiempo_periodico_ms(svc_PERIODO_ALARMA,s_cb,ev_A_PERIODICA);
 }
@@ -91,6 +95,8 @@ void svc_alarma_actualizar(EVENTO_T evento,uint32_t aux){
 		 s_alarmas[i].contador++;
 		if(s_alarmas[i].contador>=s_alarmas[i].tiempo){
 			EVENTO_T id=s_alarmas[i].ID_evento;
+			total_evento[id]++;
+			total++;
 			uint32_t data=s_alarmas[i].auxData;
 			if(s_alarmas[i].periodica){
 				s_alarmas[i].contador=0;
@@ -102,5 +108,9 @@ void svc_alarma_actualizar(EVENTO_T evento,uint32_t aux){
 	}
 }
 	
-	
+uint32_t svc_alarmas_estadisticas(EVENTO_T ID_evento){
+	if(ID_evento==ev_VOID)return total;
+	if(ID_evento<EVENT_TYPES)return (uint32_t)total_evento[ID_evento];
+	return 0;
+}
 	

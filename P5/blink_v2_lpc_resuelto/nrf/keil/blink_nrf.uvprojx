@@ -567,6 +567,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\src\hal_ws2812.h</FilePath>
             </File>
+            <File>
+              <FileName>svc_sc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\svc_sc.c</FilePath>
+            </File>
+            <File>
+              <FileName>svc_sc.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\svc_sc.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1203,6 +1213,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\src\hal_ws2812.h</FilePath>
             </File>
+            <File>
+              <FileName>svc_sc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\svc_sc.c</FilePath>
+            </File>
+            <File>
+              <FileName>svc_sc.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\svc_sc.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1838,6 +1858,16 @@
               <FileName>hal_ws2812.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\src\hal_ws2812.h</FilePath>
+            </File>
+            <File>
+              <FileName>svc_sc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\svc_sc.c</FilePath>
+            </File>
+            <File>
+              <FileName>svc_sc.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\svc_sc.h</FilePath>
             </File>
           </Files>
         </Group>
