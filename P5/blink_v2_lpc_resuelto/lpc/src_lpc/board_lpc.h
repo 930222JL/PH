@@ -46,4 +46,12 @@
 #define MONITOR_LIST {MONITOR1, MONITOR2, MONITOR3, MONITOR4}
 
 #define WS2812_PIN 4
+
+// LED RACE
+#define LEDSTRIP_NUMBER        81   // LEDs del circuito (maximo 162)
+#define LEDSTRIP_NUMBER_TEST   5    // LEDs de la tira de los tests (DEBUG)
+#define LED_RACE_MAX_JUGADORES 4    // jugadores como maximo
+#define LED_RACE_VUELTAS       2    // vueltas para ganar
+#define LED_RACE_PERIODO_MS    25   // ms entre fotogramas: 25 ms = 40 fps
+
 #endif

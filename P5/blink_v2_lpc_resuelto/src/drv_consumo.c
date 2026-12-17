@@ -6,10 +6,8 @@
 #include "board.h" 
 
 static volatile uint32_t monitor;
-static volatile uint8_t tamanyo_tira;
 
-void drv_consumo_iniciar(uint8_t tamanyo){
-	tamanyo_tira=tamanyo;
+void drv_consumo_iniciar(void){
 	monitor= svc_diagnostico_reservar();
 	hal_consumo_iniciar();
 }

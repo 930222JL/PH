@@ -6,11 +6,12 @@
 #include "drv_consumo.h"
 #include "drv_tiempo.h"
 #include "svc_alarmas.h"
+#include "board.h"
 
 #ifdef DEBUG
 
-#define NUM_LEDS 5
-#define MAX_JUGADORES 4
+#define NUM_LEDS LEDSTRIP_NUMBER_TEST
+#define MAX_JUGADORES LED_RACE_MAX_JUGADORES
 #define NUM_COLORES 7
 #define PERIODO_ACTUALIZACION 100
 
@@ -183,10 +184,10 @@ void app_encender_tira(void){
 
 #else
 
-#define NUM_LEDS 81
-#define MAX_JUGADORES 4
+#define NUM_LEDS LEDSTRIP_NUMBER
+#define MAX_JUGADORES LED_RACE_MAX_JUGADORES
 #define NUM_COLORES 8
-#define PERIODO_ACTUALIZACION 25
+#define PERIODO_ACTUALIZACION LED_RACE_PERIODO_MS
 
 typedef enum {
 		NEGRO=0,     
@@ -320,7 +321,7 @@ void avanzar_fotograma(EVENTO_T ID_evento, uint32_t auxData){
 				jugadores[i].pos=0; 
 				jugadores[i].vuelta++;
 			}
-			if(jugadores[i].vuelta>=2){
+			if(jugadores[i].vuelta>=LED_RACE_VUELTAS){
 				app_led_race_actualizar(ev_FIN_CARRERA,i);
 				return;
 			}

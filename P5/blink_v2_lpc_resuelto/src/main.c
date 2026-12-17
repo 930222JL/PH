@@ -261,7 +261,7 @@ int main(void){
 	(void) Num_Leds;
 	drv_monitor_iniciar();
 	svc_diagnostico_iniciar();
-	drv_consumo_iniciar(5);
+	drv_consumo_iniciar();
 	rt_FIFO_inicializar();
 	rt_GE_iniciar();
 	svc_alarma_iniciar(rt_FIFO_encolar);
